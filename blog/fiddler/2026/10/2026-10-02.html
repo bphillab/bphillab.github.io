@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>This Week's Fiddler - Oct 2, 2026 - Benjamin Phillabaum, Data Cat</title>
+  <link rel="stylesheet" type="text/css" href="/css/main.css">
+  <style>
+    .callout {
+      padding: 10px 12px;
+      border: 1px solid #e0e0e0;
+      background: #fafafa;
+      margin: 14px 0 18px;
+      max-width: 760px;
+    }
+    .solution-table {
+      max-width: 760px;
+      margin: 14px 0;
+      border-collapse: collapse;
+    }
+    .solution-table th, .solution-table td {
+      padding: 8px 12px;
+      border: 1px solid #cad3dd;
+      text-align: left;
+    }
+    .solution-table th {
+      background: #f4f6f8;
+    }
+    .solution-table td:first-child,
+    .solution-table th:first-child {
+      width: 240px;
+    }
+    canvas {
+      display: block;
+      max-width: 100%;
+      margin: 18px 0;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0;
+      max-width: 760px;
+    }
+    .controls label {
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .controls select, .controls button {
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 6px 10px;
+      border: 1px solid #9eaaba;
+      background: #fff;
+      color: #1f2c36;
+      cursor: pointer;
+    }
+    .controls button:hover {
+      background: #f0f4f8;
+    }
+    .controls input[type=range] {
+      flex: 1;
+      min-width: 140px;
+      max-width: 220px;
+    }
+    .controls input[type=number] {
+      width: 110px;
+      font-size: 0.9rem;
+      padding: 5px 8px;
+      border: 1px solid #9eaaba;
+    }
+    .readout {
+      padding: 12px 14px;
+      border: 1px solid #e0e0e0;
+      background: #fff;
+      margin: 12px 0 18px;
+      max-width: 760px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+    .legend {
+      max-width: 760px;
+      color: #5a6772;
+      font-size: 0.82rem;
+    }
+    .swatch {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      margin-right: 4px;
+      border: 1px solid #1f2c36;
+      vertical-align: -1px;
+    }
+  </style>
+  <script defer src="/analytics.js"></script>
+  <script defer src="/mathjax.js"></script>
+</head>
+<body>
+<nav>
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/about">About</a></li>
+    <li><a href="/cv">CV</a></li>
+    <li><a href="/blog">Blog</a></li>
+    <li><a href="/games">Games</a></li>
+  </ul>
+</nav>
+
+<h1>This Week's Fiddler: Oct 2, 2026</h1>
+<p><em>Posted on Oct 2, 2026</em></p>
+
+<h2>Problem</h2>
+<p>Two koi, Nemo and Dory, live in a pond that's long and straight. All day long, they swim back and forth, over and over again. Nemo supposedly swims at a speed of exactly \(1\) mile per hour, while Dory swims faster at \(2\) miles per hour. That said, you design an experiment to measure their speeds.</p>
+<p>You place a sensor in the water that measures the speed of any passing fish and records the event in a log. You collect many such measurements over the course of several days, after which you read out the data and compute the average speed of all the events in the log.</p>
+<p>If indeed the fish's speeds were \(1\) and \(2\) miles per hour, what average should you expect to get?</p>
+
+<h2>Main Solution</h2>
+<p>At first glance, one might casually guess the average speed recorded by the sensor would be the arithmetic mean of the two speeds:</p>
+<p>\[
+  \frac{1 + 2}{2} = 1.5\text{ mph}.
+\]</p>
+<p>However, this naive calculation overlooks a fundamental sampling bias known as the <strong>Inspection Paradox</strong> (or <em>flux-weighted / length-biased sampling</em>). The sensor does not take an unbiased census of the pond's population at a single frozen moment in time; rather, it records <em>crossing events</em> over time at a fixed spatial checkpoint.</p>
+
+<p>Let the pond have length \(L\). Consider a fish swimming back and forth at a constant speed \(v\):</p>
+<ul>
+  <li>The time required to complete one full round trip (from one end of the pond to the other and back) is the period:
+  \[
+    T(v) = \frac{2L}{v}.
+  \]
+  </li>
+  <li>During each round trip of length \(2L\), the fish traverses the entire pond once in the forward direction and once in the backward direction, passing any interior sensor position \(x_0 \in (0, L)\) exactly <strong>twice</strong>.</li>
+</ul>
+
+<p>Therefore, the detection rate (the expected number of sensor crossings per unit time) for a fish with speed \(v\) is:</p>
+<p>\[
+  \lambda(v) = \frac{2 \text{ crossings}}{T(v)} = \frac{2}{2L / v} = \frac{v}{L}.
+\]</p>
+
+<p>The rate at which a fish triggers the sensor is <strong>directly proportional to its speed</strong>:</p>
+<ul>
+  <li>Nemo (\(v_1 = 1\) mph) triggers the sensor at rate \(\lambda_1 = \frac{1}{L}\) crossings per hour.</li>
+  <li>Dory (\(v_2 = 2\) mph) travels twice as fast and completes round trips in half the time, triggering the sensor at rate \(\lambda_2 = \frac{2}{L}\) crossings per hour—twice as often as Nemo.</li>
+</ul>
+
+<p>Over a long observation period of duration \(t\), the expected number of logged events for Nemo is \(N_1 = \frac{1}{L} t\), and for Dory is \(N_2 = \frac{2}{L} t\). The relative proportions of recorded log entries are:</p>
+<p>\[
+  P(\text{Nemo}) = \frac{\lambda_1}{\lambda_1 + \lambda_2} = \frac{1}{1 + 2} = \frac{1}{3}, \qquad
+  P(\text{Dory}) = \frac{\lambda_2}{\lambda_1 + \lambda_2} = \frac{2}{1 + 2} = \frac{2}{3}.
+\]</p>
+
+<p>Consequently, Dory accounts for \(\frac{2}{3}\) of all entries in the log, while Nemo accounts for only \(\frac{1}{3}\). The expected average recorded speed is:</p>
+<p>\[
+  \mathbb{E}[V_{\text{sensor}}] = 1 \cdot P(\text{Nemo}) + 2 \cdot P(\text{Dory}) = 1 \cdot \frac{1}{3} + 2 \cdot \frac{2}{3} = \frac{1 + 4}{3} = \frac{5}{3} \text{ mph} \approx 1.6667\text{ mph}.
+\]</p>
+
+<div class="callout">
+  <p><strong>Answer:</strong> \( \boxed{\frac{5}{3}} = \boxed{1.\overline{6}} \approx \boxed{1.6667} \) miles per hour.</p>
+</div>
+
+<p>More generally, if a population consists of \(n\) fish with speeds \(v_1, v_2, \dots, v_n\), the probability of logging speed \(v_i\) is proportional to \(v_i\), yielding an average recorded speed of</p>
+<p>\[
+  \mathbb{E}[V_{\text{sensor}}] = \frac{\sum_{i=1}^n v_i^2}{\sum_{i=1}^n v_i}.
+\]</p>
+<p>In transportation engineering, this corresponds precisely to the distinction between <em>time-mean speed</em> (measured at a fixed loop detector) and <em>space-mean speed</em> (the harmonic average measured over a roadway segment).</p>
+
+<h2>This Week's Extra Credit</h2>
+<p>Another pond that's also long and straight contains many, many koi. Initially, they're all placed at the center of the pond, after which they all swim off at random velocities chosen from a normal distribution with a mean of \(0\) and a standard deviation of \(1\) mile per hour. A fish with a positive velocity initially swims toward one end of the pond, while a fish with a negative velocity initially swims toward the other end. The fish then swim back and forth, over and over again.</p>
+<p>As before, you place a sensor in the water that measures the speed of each passing fish. All speeds are recorded as positive; direction no longer matters. You collect many such measurements over the course of several days, after which you read out the data and compute the average speed the sensor detected.</p>
+<p>Toward what value will this average speed converge?</p>
+
+<h2>Extra Credit Solution</h2>
+<p>Let each fish's initial signed velocity be \(V \sim \mathcal{N}(0, \sigma^2)\) with \(\sigma = 1\) mph. Since direction does not matter and all recorded speeds are positive, each fish moves with intrinsic speed</p>
+<p>\[
+  S = |V|.
+\]</p>
+
+<p>In the overall population of koi, the speed \(S\) follows a standard <strong>Half-Normal distribution</strong> with probability density function (PDF):</p>
+<p>\[
+  g(s) = \sqrt{\frac{2}{\pi \sigma^2}} \exp\left(-\frac{s^2}{2\sigma^2}\right) = \sqrt{\frac{2}{\pi}} e^{-s^2 / 2}, \qquad s \ge 0.
+\]</p>
+
+<p>The unweighted population mean speed across all fish in the pond is</p>
+<p>\[
+  \mathbb{E}[S] = \int_0^\infty s \, g(s) \, ds = \sqrt{\frac{2}{\pi}} \approx 0.797885\text{ mph}.
+\]</p>
+
+<p>However, just as with Nemo and Dory, a fish with speed \(s\) crosses the sensor at a rate proportional to its speed: \(\lambda(s) \propto s\). Faster fish cross the sensor far more frequently than slower ones. The probability density function of recorded speeds in the sensor log, \(f_{\text{sensor}}(s)\), is therefore <strong>size-biased</strong> (flux-weighted) by \(s\):</p>
+<p>\[
+  f_{\text{sensor}}(s) = \frac{s \cdot g(s)}{\int_0^\infty u \cdot g(u) \, du} = \frac{s \cdot g(s)}{\mathbb{E}[S]}.
+\]</p>
+
+<p>Substituting \(g(s) = \sqrt{\frac{2}{\pi}} e^{-s^2/2}\) and \(\mathbb{E}[S] = \sqrt{\frac{2}{\pi}}\):</p>
+<p>\[
+  f_{\text{sensor}}(s) = \frac{s \sqrt{2/\pi} e^{-s^2/2}}{\sqrt{2/\pi}} = s e^{-s^2/2}, \qquad s \ge 0.
+\]</p>
+
+<p>This is precisely the <strong>Rayleigh distribution</strong> with scale parameter \(\sigma = 1\)!</p>
+
+<p>The expected value of the sensor-recorded speeds is the mean of this Rayleigh distribution:</p>
+<p>\[
+\begin{aligned}
+  \mathbb{E}[S_{\text{sensor}}] &= \int_0^\infty s \cdot f_{\text{sensor}}(s) \, ds \\
+  &= \int_0^\infty s^2 e^{-s^2/2} \, ds.
+\end{aligned}
+\]</p>
+
+<p>Using integration by parts with \(u = s\) and \(dv = s e^{-s^2/2} \, ds\) (so \(du = ds\) and \(v = -e^{-s^2/2}\)):</p>
+<p>\[
+\begin{aligned}
+  \int_0^\infty s^2 e^{-s^2/2} \, ds &= \Big[ -s e^{-s^2/2} \Big]_0^\infty + \int_0^\infty e^{-s^2/2} \, ds \\
+  &= 0 + \sqrt{\frac{\pi}{2}} = \sqrt{\frac{\pi}{2}} \approx 1.253314137\dots \text{ mph}.
+\end{aligned}
+\]</p>
+
+<p>Alternatively, using the size-biasing identity \(\mathbb{E}[S_{\text{sensor}}] = \frac{\mathbb{E}[S^2]}{\mathbb{E}[S]}\):</p>
+<p>\[
+  \mathbb{E}[S^2] = \mathbb{E}[V^2] = \sigma^2 = 1, \qquad \mathbb{E}[S] = \mathbb{E}[|V|] = \sqrt{\frac{2}{\pi}}\sigma = \sqrt{\frac{2}{\pi}},
+\]</p>
+<p>\[
+  \mathbb{E}[S_{\text{sensor}}] = \frac{1}{\sqrt{2/\pi}} = \sqrt{\frac{\pi}{2}} \approx 1.2533\text{ mph}.
+\]</p>
+
+<div class="callout">
+  <p><strong>Extra credit answer:</strong> \( \boxed{\sqrt{\frac{\pi}{2}}} \approx \boxed{1.2533} \) miles per hour.</p>
+</div>
+
+<h2>Distribution Properties & Comparison</h2>
+<p>Because the detection rate scales linearly with speed, the sensor log strongly suppresses speeds near zero and amplifies higher speeds. For instance, while the population speed distribution mode is at \(s = 0\), the sensor-detected speed distribution peaks at \(s = 1.0\) mph.</p>
+
+<table class="solution-table">
+  <thead>
+  <tr>
+    <th>Property</th>
+    <th>Fish Population (Half-Normal)</th>
+    <th>Sensor Log (Rayleigh)</th>
+  </tr>
+  </thead>
+  <tbody>
+  <tr>
+    <td>Probability Density Function</td>
+    <td>\(g(s) = \sqrt{\frac{2}{\pi}} e^{-s^2/2}\)</td>
+    <td>\(f(s) = s e^{-s^2/2}\)</td>
+  </tr>
+  <tr>
+    <td>Expected Speed (\(\mathbb{E}[S]\))</td>
+    <td>\(\sqrt{\frac{2}{\pi}} \approx 0.797885\) mph</td>
+    <td>\(\sqrt{\frac{\pi}{2}} \approx 1.253314\) mph</td>
+  </tr>
+  <tr>
+    <td>Mean Squared Speed (\(\mathbb{E}[S^2]\))</td>
+    <td>\(1.000000\text{ mph}^2\)</td>
+    <td>\(2.000000\text{ mph}^2\)</td>
+  </tr>
+  <tr>
+    <td>Variance (\(\text{Var}(S)\))</td>
+    <td>\(1 - \frac{2}{\pi} \approx 0.363380\text{ mph}^2\)</td>
+    <td>\(2 - \frac{\pi}{2} \approx 0.429204\text{ mph}^2\)</td>
+  </tr>
+  <tr>
+    <td>Standard Deviation (\(\sigma_S\))</td>
+    <td>\(\sqrt{1 - \frac{2}{\pi}} \approx 0.602810\) mph</td>
+    <td>\(\sqrt{2 - \frac{\pi}{2}} \approx 0.655136\) mph</td>
+  </tr>
+  <tr>
+    <td>Median Speed</td>
+    <td>\(\sqrt{2}\text{erf}^{-1}(0.5) \approx 0.674490\) mph</td>
+    <td>\(\sqrt{2\ln 2} \approx 1.177410\) mph</td>
+  </tr>
+  <tr>
+    <td>Distribution Mode</td>
+    <td>\(0.000000\) mph</td>
+    <td>\(1.000000\) mph</td>
+  </tr>
+  </tbody>
+</table>
+
+<p>The ratio of sensor-recorded average speed to pond population average speed is exactly:</p>
+<p>\[
+  \frac{\mathbb{E}[S_{\text{sensor}}]}{\mathbb{E}[S_{\text{population}}]} = \frac{\sqrt{\pi/2}}{\sqrt{2/\pi}} = \frac{\pi}{2} \approx 1.570796\dots
+\]</p>
+
+<h2>Interactive: Nemo & Dory Pond Visualizer</h2>
+<p>Watch Nemo (\(1\) mph, orange) and Dory (\(2\) mph, blue) swim back and forth across the pond. Each time a fish passes the sensor line, a measurement event is logged. Notice how Dory makes twice as many round trips and triggers twice as many detections, pulling the cumulative average speed toward \(\frac{5}{3} \approx 1.667\) mph.</p>
+
+<div class="controls">
+  <button id="btn-pond-play">Pause</button>
+  <button id="btn-pond-reset">Reset</button>
+  <button id="btn-pond-ff">Fast-Forward 1,000 Crossings</button>
+  <label for="sensor-pos-slider">Sensor Location:</label>
+  <input type="range" id="sensor-pos-slider" min="10" max="90" step="1" value="50">
+  <span id="sensor-pos-display" style="font-weight: bold; min-width: 45px;">50%</span>
+</div>
+
+<canvas id="pond-canvas" width="760" height="260"></canvas>
+<p class="legend">
+  <span class="swatch" style="background:#e8702a"></span>Nemo (\(v = 1\) mph) &nbsp;
+  <span class="swatch" style="background:#2060b0"></span>Dory (\(v = 2\) mph) &nbsp;
+  <span class="swatch" style="background:#b8473d"></span>Sensor line
+</p>
+<div id="pond-out" class="readout"></div>
+
+<h2>Interactive: Density Comparison & Monte Carlo Simulator</h2>
+<p>Examine the mathematical transformation from the population's Half-Normal speed distribution to the sensor's Rayleigh distribution. Then run a large-scale Monte Carlo simulation with thousands of koi to watch the empirical sensor log converge to \(\sqrt{\pi/2}\).</p>
+
+<canvas id="dist-canvas" width="760" height="260"></canvas>
+
+<div class="controls">
+  <label for="sim-koi-count">Number of Koi:</label>
+  <select id="sim-koi-count">
+    <option value="1000">1,000 koi</option>
+    <option value="10000" selected>10,000 koi</option>
+    <option value="50000">50,000 koi</option>
+  </select>
+  <label for="sim-days">Simulated Days:</label>
+  <input type="number" id="sim-days" min="1" max="100" value="10">
+  <button id="btn-sim">Run Simulation</button>
+</div>
+
+<div id="sim-out" class="readout"></div>
+
+<canvas id="hist-canvas" width="760" height="300"></canvas>
+
+<p><strong>More Fiddlers:</strong> <a href="/blog/fiddler/2026/09/2026-09-25.html">Previous</a> | Next</p>
+<p><a href="/blog">Back to blog</a></p>
+
+<footer>
+  <ul>
+    <li><a href="mailto:bphillab@gmail.com">email</a></li>
+    <li><a href="https://github.com/bphillab">github.com/bphillab</a></li>
+  </ul>
+</footer>
+
+<script>
+  (function () {
+    'use strict';
+
+    // Site theme palette
+    const INK = '#1f2c36';
+    const MUTED = '#5a6772';
+    const EDGE = '#cad3dd';
+    const GRID = '#ecf0f4';
+    const ACCENT = '#2b5d87';
+    const TINT = '#dde8f2';
+    const RED = '#b8473d';
+    const GOLD = '#d48817';
+    const NEMO_COLOR = '#e8702a';
+    const DORY_COLOR = '#2060b0';
+    const MONO = '"IBM Plex Mono", Menlo, Consolas, monospace';
+
+    // ---------------------------------------------------------------
+    // Part 1: Nemo & Dory Pond Simulation
+    // ---------------------------------------------------------------
+    const pondCanvas = document.getElementById('pond-canvas');
+    const pondCtx = pondCanvas.getContext('2d');
+    const pondOut = document.getElementById('pond-out');
+    const btnPondPlay = document.getElementById('btn-pond-play');
+    const btnPondReset = document.getElementById('btn-pond-reset');
+    const btnPondFF = document.getElementById('btn-pond-ff');
+    const sensorSlider = document.getElementById('sensor-pos-slider');
+    const sensorDisplay = document.getElementById('sensor-pos-display');
+
+    let pondRunning = true;
+    let pondAnimId = null;
+    let lastTime = null;
+
+    // Pond State
+    let sensorXFrac = 0.5;
+    let nemoCount = 0;
+    let doryCount = 0;
+    let recentEvents = [];
+
+    const nemo = {
+      name: 'Nemo',
+      color: NEMO_COLOR,
+      speed: 1.0,
+      xFrac: 0.2,
+      dir: 1,
+      yLane: 0.38,
+      bodyLen: 24,
+      bodyW: 14
+    };
+
+    const dory = {
+      name: 'Dory',
+      color: DORY_COLOR,
+      speed: 2.0,
+      xFrac: 0.6,
+      dir: -1,
+      yLane: 0.68,
+      bodyLen: 28,
+      bodyW: 16
+    };
+
+    let sensorFlashTimer = 0;
+    let sensorFlashColor = RED;
+
+    function resetPond() {
+      nemo.xFrac = 0.2; nemo.dir = 1;
+      dory.xFrac = 0.6; dory.dir = -1;
+      nemoCount = 0;
+      doryCount = 0;
+      recentEvents = [];
+      sensorFlashTimer = 0;
+      updatePondReadout();
+    }
+
+    function updatePond(dt) {
+      // dt in simulated pond units
+      const baseSpeed = 0.35; // pond lengths per second at 1 mph
+
+      [nemo, dory].forEach(function (fish) {
+        const prevX = fish.xFrac;
+        const move = fish.speed * baseSpeed * dt * fish.dir;
+        fish.xFrac += move;
+
+        // Wall reflections
+        if (fish.xFrac >= 0.96) {
+          fish.xFrac = 0.96 - (fish.xFrac - 0.96);
+          fish.dir = -1;
+        } else if (fish.xFrac <= 0.04) {
+          fish.xFrac = 0.04 + (0.04 - fish.xFrac);
+          fish.dir = 1;
+        }
+
+        // Check if crossed sensor
+        const crossed = (prevX <= sensorXFrac && fish.xFrac >= sensorXFrac) ||
+                        (prevX >= sensorXFrac && fish.xFrac <= sensorXFrac);
+        if (crossed) {
+          if (fish === nemo) nemoCount++;
+          else doryCount++;
+
+          sensorFlashTimer = 0.25;
+          sensorFlashColor = fish.color;
+
+          recentEvents.unshift({
+            name: fish.name,
+            speed: fish.speed,
+            time: ((nemoCount + doryCount) * 0.1).toFixed(1)
+          });
+          if (recentEvents.length > 5) recentEvents.pop();
+        }
+      });
+
+      if (sensorFlashTimer > 0) {
+        sensorFlashTimer -= dt;
+      }
+    }
+
+    function drawFish(ctx, fish, px, py) {
+      ctx.save();
+      ctx.translate(px, py);
+      if (fish.dir < 0) ctx.scale(-1, 1);
+
+      // Fish Body
+      ctx.fillStyle = fish.color;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, fish.bodyLen / 2, fish.bodyW / 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#183b58';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Tail
+      ctx.beginPath();
+      ctx.moveTo(-fish.bodyLen / 2 + 2, 0);
+      ctx.lineTo(-fish.bodyLen / 2 - 10, -fish.bodyW / 2);
+      ctx.lineTo(-fish.bodyLen / 2 - 10, fish.bodyW / 2);
+      ctx.closePath();
+      ctx.fillStyle = fish.color;
+      ctx.fill();
+      ctx.stroke();
+
+      // White stripe if Nemo / Yellow accent if Dory
+      if (fish === nemo) {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 3, fish.bodyW / 2 - 1, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#f0c030';
+        ctx.beginPath();
+        ctx.moveTo(-4, -fish.bodyW / 2 + 2);
+        ctx.lineTo(2, -fish.bodyW / 2 - 4);
+        ctx.lineTo(6, -fish.bodyW / 2 + 3);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Eye
+      ctx.beginPath();
+      ctx.arc(fish.bodyLen / 4, -fish.bodyW / 6, 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(fish.bodyLen / 4 + 0.5, -fish.bodyW / 6, 1.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#111111';
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawPond() {
+      const ctx = pondCtx;
+      const W = pondCanvas.width, H = pondCanvas.height;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      // Pond Boundaries
+      const padX = 30, padY = 30;
+      const pondW = W - 2 * padX, pondH = H - 2 * padY;
+
+      // Water background
+      const waterGrad = ctx.createLinearGradient(padX, padY, padX, padY + pondH);
+      waterGrad.addColorStop(0, '#eaf4fc');
+      waterGrad.addColorStop(1, '#cde2f5');
+      ctx.fillStyle = waterGrad;
+      ctx.fillRect(padX, padY, pondW, pondH);
+
+      // Pond bank border
+      ctx.strokeStyle = '#6b8299';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(padX, padY, pondW, pondH);
+
+      // Water surface ripple lines
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+      ctx.lineWidth = 1.5;
+      for (let y = padY + 30; y < padY + pondH; y += 40) {
+        ctx.beginPath();
+        ctx.moveTo(padX + 20, y);
+        ctx.bezierCurveTo(padX + pondW * 0.3, y - 4, padX + pondW * 0.7, y + 4, padX + pondW - 20, y);
+        ctx.stroke();
+      }
+
+      // Sensor Line
+      const sensorPxX = padX + sensorXFrac * pondW;
+      ctx.beginPath();
+      ctx.moveTo(sensorPxX, padY);
+      ctx.lineTo(sensorPxX, padY + pondH);
+      ctx.strokeStyle = sensorFlashTimer > 0 ? sensorFlashColor : RED;
+      ctx.lineWidth = sensorFlashTimer > 0 ? 3.5 : 2;
+      ctx.setLineDash(sensorFlashTimer > 0 ? [] : [6, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Sensor Label & Icon
+      ctx.fillStyle = RED;
+      ctx.beginPath();
+      ctx.arc(sensorPxX, padY - 6, 6, 0, Math.PI * 2);
+      ctx.arc(sensorPxX, padY + pondH + 6, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.font = 'bold 11px ' + MONO;
+      ctx.textAlign = 'center';
+      ctx.fillText('SPEED SENSOR', sensorPxX, padY - 14);
+
+      // Draw Fish
+      const nemoX = padX + nemo.xFrac * pondW;
+      const nemoY = padY + nemo.yLane * pondH;
+      drawFish(ctx, nemo, nemoX, nemoY);
+
+      const doryX = padX + dory.xFrac * pondW;
+      const doryY = padY + dory.yLane * pondH;
+      drawFish(ctx, dory, doryX, doryY);
+
+      // Fish labels
+      ctx.font = '10px ' + MONO;
+      ctx.fillStyle = NEMO_COLOR;
+      ctx.textAlign = 'center';
+      ctx.fillText('Nemo (1 mph)', nemoX, nemoY - 14);
+
+      ctx.fillStyle = DORY_COLOR;
+      ctx.fillText('Dory (2 mph)', doryX, doryY - 16);
+
+      // Pond Ends Labels
+      ctx.fillStyle = MUTED;
+      ctx.font = '10px ' + MONO;
+      ctx.textAlign = 'left';
+      ctx.fillText('Left End', padX + 8, padY + pondH - 8);
+      ctx.textAlign = 'right';
+      ctx.fillText('Right End', padX + pondW - 8, padY + pondH - 8);
+    }
+
+    function updatePondReadout() {
+      const totalEvents = nemoCount + doryCount;
+      const nemoPct = totalEvents > 0 ? (nemoCount / totalEvents * 100).toFixed(1) : '0.0';
+      const doryPct = totalEvents > 0 ? (doryCount / totalEvents * 100).toFixed(1) : '0.0';
+      const avgSpeed = totalEvents > 0 ? ((nemoCount * 1.0 + doryCount * 2.0) / totalEvents).toFixed(5) : '0.00000';
+
+      function pad(l) { return l.padEnd(28); }
+      const lines = [
+        '--- Real-Time Sensor Measurement Log ---',
+        '',
+        'Event Counts:',
+        '  ' + pad('Nemo (1.0 mph)') + nemoCount.toLocaleString() + ' passes (' + nemoPct + '% of total)   [Theory: 33.3%]',
+        '  ' + pad('Dory (2.0 mph)') + doryCount.toLocaleString() + ' passes (' + doryPct + '% of total)   [Theory: 66.7%]',
+        '  ' + pad('Total Logged Events') + totalEvents.toLocaleString(),
+        '',
+        'Speed Statistics:',
+        '  ' + pad('Sample Average Speed') + avgSpeed + ' mph',
+        '  ' + pad('Theoretical Expectation') + (5 / 3).toFixed(5) + ' mph  (5/3 mph)',
+        '  ' + pad('Naive Arithmetic Mean') + '1.50000 mph  [(1 + 2)/2]',
+        '  ' + pad('Discrepancy from Theory') + (totalEvents > 0 ? Math.abs(parseFloat(avgSpeed) - 5 / 3).toExponential(3) + ' mph' : 'N/A')
+      ];
+      pondOut.textContent = lines.join('\n');
+    }
+
+    function pondLoop(timestamp) {
+      if (!lastTime) lastTime = timestamp;
+      const dt = Math.min((timestamp - lastTime) / 1000, 0.1);
+      lastTime = timestamp;
+
+      if (pondRunning) {
+        updatePond(dt);
+        updatePondReadout();
+      }
+      drawPond();
+      pondAnimId = requestAnimationFrame(pondLoop);
+    }
+
+    btnPondPlay.addEventListener('click', function () {
+      pondRunning = !pondRunning;
+      btnPondPlay.textContent = pondRunning ? 'Pause' : 'Resume';
+    });
+
+    btnPondReset.addEventListener('click', function () {
+      resetPond();
+    });
+
+    btnPondFF.addEventListener('click', function () {
+      // Fast forward 1000 crossings according to exact rates 1:2
+      for (let i = 0; i < 1000; i++) {
+        if (Math.random() < 1 / 3) nemoCount++;
+        else doryCount++;
+      }
+      updatePondReadout();
+    });
+
+    sensorSlider.addEventListener('input', function () {
+      sensorXFrac = parseInt(sensorSlider.value, 10) / 100;
+      sensorDisplay.textContent = sensorSlider.value + '%';
+    });
+
+    // ---------------------------------------------------------------
+    // Part 2: Distribution Comparison Canvas
+    // ---------------------------------------------------------------
+    const distCanvas = document.getElementById('dist-canvas');
+    const distCtx = distCanvas.getContext('2d');
+
+    function drawDistributionCurves() {
+      const ctx = distCtx;
+      const W = distCanvas.width, H = distCanvas.height;
+      const padL = 60, padR = 24, padT = 38, padB = 44;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = INK;
+      ctx.font = 'bold 12px ' + MONO;
+      ctx.fillText('Population Speed vs. Sensor-Recorded Speed PDF', W / 2, 20);
+
+      const maxS = 4.0;
+      const maxY = 0.95;
+
+      // Grid
+      ctx.font = '10px ' + MONO;
+      for (let s = 0; s <= 4; s++) {
+        const v = (s / 4) * maxY;
+        const y = padT + plotH - (v / maxY) * plotH;
+        ctx.strokeStyle = GRID;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+        ctx.fillStyle = MUTED;
+        ctx.textAlign = 'right';
+        ctx.fillText(v.toFixed(2), padL - 8, y + 3.5);
+      }
+
+      // X ticks
+      ctx.strokeStyle = EDGE;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT + plotH);
+      ctx.lineTo(W - padR, padT + plotH);
+      ctx.stroke();
+
+      for (let s = 0; s <= maxS; s += 0.5) {
+        const x = padL + (s / maxS) * plotW;
+        ctx.beginPath();
+        ctx.moveTo(x, padT + plotH);
+        ctx.lineTo(x, padT + plotH + 4);
+        ctx.stroke();
+        ctx.fillStyle = MUTED;
+        ctx.textAlign = 'center';
+        ctx.fillText(s.toFixed(1), x, padT + plotH + 16);
+      }
+
+      // Half-Normal Population Density: g(s) = sqrt(2/pi) * exp(-s^2/2)
+      ctx.strokeStyle = ACCENT;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let px = 0; px <= plotW; px += 2) {
+        const s = (px / plotW) * maxS;
+        const g = Math.sqrt(2 / Math.PI) * Math.exp(-s * s / 2);
+        const y = padT + plotH - (g / maxY) * plotH;
+        if (px === 0) ctx.moveTo(padL + px, y);
+        else ctx.lineTo(padL + px, y);
+      }
+      ctx.stroke();
+
+      // Rayleigh Sensor Density: f(s) = s * exp(-s^2/2)
+      ctx.strokeStyle = RED;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let px = 0; px <= plotW; px += 2) {
+        const s = (px / plotW) * maxS;
+        const f = s * Math.exp(-s * s / 2);
+        const y = padT + plotH - (f / maxY) * plotH;
+        if (px === 0) ctx.moveTo(padL + px, y);
+        else ctx.lineTo(padL + px, y);
+      }
+      ctx.stroke();
+
+      // Vertical Mean Guidelines
+      const popMean = Math.sqrt(2 / Math.PI);
+      const popMeanX = padL + (popMean / maxS) * plotW;
+      ctx.strokeStyle = ACCENT;
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(popMeanX, padT);
+      ctx.lineTo(popMeanX, padT + plotH);
+      ctx.stroke();
+
+      const sensMean = Math.sqrt(Math.PI / 2);
+      const sensMeanX = padL + (sensMean / maxS) * plotW;
+      ctx.strokeStyle = RED;
+      ctx.beginPath();
+      ctx.moveTo(sensMeanX, padT);
+      ctx.lineTo(sensMeanX, padT + plotH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Mean callouts
+      ctx.font = '10px ' + MONO;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = ACCENT;
+      ctx.fillText('pop mean \u221a(2/\u03c0) \u2248 0.798', popMeanX, padT + 28);
+      ctx.fillStyle = RED;
+      ctx.fillText('sensor mean \u221a(\u03c0/2) \u2248 1.253', sensMeanX + 45, padT + 12);
+
+      // Legend
+      ctx.font = '10px ' + MONO;
+      ctx.textAlign = 'left';
+      const legX = W - padR - 330, legY = padT + 14;
+
+      ctx.strokeStyle = ACCENT;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(legX, legY); ctx.lineTo(legX + 16, legY); ctx.stroke();
+      ctx.fillStyle = MUTED;
+      ctx.fillText('Population: Half-Normal \u221a(2/\u03c0) e^{-s²/2}', legX + 22, legY + 3);
+
+      ctx.strokeStyle = RED;
+      ctx.beginPath();
+      ctx.moveTo(legX, legY + 18); ctx.lineTo(legX + 16, legY + 18); ctx.stroke();
+      ctx.fillText('Sensor Log: Rayleigh s e^{-s²/2}', legX + 22, legY + 21);
+
+      ctx.fillStyle = MUTED;
+      ctx.font = '11px ' + MONO;
+      ctx.textAlign = 'center';
+      ctx.fillText('Speed s (mph)', W / 2, H - 10);
+    }
+
+    // ---------------------------------------------------------------
+    // Part 3: Monte Carlo Simulator
+    // ---------------------------------------------------------------
+    const koiCountSelect = document.getElementById('sim-koi-count');
+    const simDaysInput = document.getElementById('sim-days');
+    const simBtn = document.getElementById('btn-sim');
+    const simOut = document.getElementById('sim-out');
+    const histCanvas = document.getElementById('hist-canvas');
+    const histCtx = histCanvas.getContext('2d');
+
+    // Standard Normal box-muller generator
+    function randomNormal() {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+
+    function runExtraCreditSimulation() {
+      const numKoi = parseInt(koiCountSelect.value, 10);
+      const days = parseInt(simDaysInput.value, 10) || 10;
+      const pondLength = 1.0; // mile
+
+      const started = Date.now();
+
+      // Generate fish population velocities V ~ N(0, 1)
+      const velocities = new Float64Array(numKoi);
+      const speeds = new Float64Array(numKoi);
+      let popSpeedSum = 0;
+
+      for (let i = 0; i < numKoi; i++) {
+        const v = randomNormal();
+        velocities[i] = v;
+        const s = Math.abs(v);
+        speeds[i] = s;
+        popSpeedSum += s;
+      }
+      const popMeanSpeed = popSpeedSum / numKoi;
+
+      // In 'days' * 24 hours, fish with speed s makes (24 * days * s) / (2 * L) round trips
+      // and passes any interior sensor 2 * round trips = 24 * days * s / L times.
+      // We simulate crossing counts for each fish using Poisson / exact crossings
+      const totalHours = days * 24;
+      const recordedSpeeds = [];
+
+      let sensorSpeedSum = 0;
+      let sensorSpeedSqSum = 0;
+
+      for (let i = 0; i < numKoi; i++) {
+        const s = speeds[i];
+        if (s <= 1e-6) continue;
+        // Expected crossings: lambda = s * totalHours / pondLength
+        const expectedCrossings = s * totalHours / pondLength;
+        // Poisson random variable with mean expectedCrossings
+        let count = 0;
+        if (expectedCrossings > 50) {
+          // Gaussian approximation for large mean
+          count = Math.max(0, Math.round(expectedCrossings + Math.sqrt(expectedCrossings) * randomNormal()));
+        } else {
+          // Direct Poisson sampling
+          const L_poi = Math.exp(-expectedCrossings);
+          let k = 0, p = 1.0;
+          do {
+            k++;
+            p *= Math.random();
+          } while (p > L_poi);
+          count = k - 1;
+        }
+
+        for (let c = 0; c < count; c++) {
+          recordedSpeeds.push(s);
+          sensorSpeedSum += s;
+          sensorSpeedSqSum += s * s;
+        }
+      }
+
+      const totalRecorded = recordedSpeeds.length;
+      const simMean = totalRecorded > 0 ? sensorSpeedSum / totalRecorded : 0;
+      const simMeanSq = totalRecorded > 0 ? sensorSpeedSqSum / totalRecorded : 0;
+      const simVar = simMeanSq - simMean * simMean;
+      const simStd = Math.sqrt(Math.max(0, simVar));
+
+      const elapsed = (Date.now() - started) / 1000;
+
+      recordedSpeeds.sort(function (a, b) { return a - b; });
+      function q(f) { return recordedSpeeds[Math.min(totalRecorded - 1, Math.floor(totalRecorded * f))]; }
+
+      const med = totalRecorded > 0 ? q(0.5) : 0;
+      const p10 = totalRecorded > 0 ? q(0.1) : 0;
+      const p90 = totalRecorded > 0 ? q(0.9) : 0;
+
+      const theoryMean = Math.sqrt(Math.PI / 2);
+      const theoryPopMean = Math.sqrt(2 / Math.PI);
+
+      function pad(l) { return l.padEnd(28); }
+      const lines = [
+        '--- Monte Carlo Simulation: ' + numKoi.toLocaleString() + ' Koi Over ' + days + ' Days (' + totalHours + ' Hours) ---',
+        '',
+        'Pond Population Statistics:',
+        '  ' + pad('Simulated Pop Mean Speed') + popMeanSpeed.toFixed(6) + ' mph',
+        '  ' + pad('Theoretical Pop Mean') + theoryPopMean.toFixed(6) + ' mph  [\u221a(2/\u03c0)]',
+        '',
+        'Sensor Logged Detections (Total events: ' + totalRecorded.toLocaleString() + '):',
+        '  ' + pad('Simulated Recorded Mean') + simMean.toFixed(6) + ' mph',
+        '  ' + pad('Theoretical Limit') + theoryMean.toFixed(6) + ' mph  [\u221a(\u03c0/2)]',
+        '  ' + pad('Discrepancy') + Math.abs(simMean - theoryMean).toExponential(3) + ' mph',
+        '  ' + pad('Median / 10th / 90th') + med.toFixed(5) + ' / ' + p10.toFixed(5) + ' / ' + p90.toFixed(5) + ' mph',
+        '  ' + pad('Standard Deviation (\u03c3)') + simStd.toFixed(6) + ' mph  [Theory: ' + Math.sqrt(2 - Math.PI / 2).toFixed(6) + ' mph]',
+        '  ' + pad('Mean Squared Speed (E[S²])') + simMeanSq.toFixed(6) + ' mph²  [Theory: 2.000000 mph²]',
+        '',
+        'Simulation completed in ' + elapsed.toFixed(3) + ' s.'
+      ];
+      simOut.textContent = lines.join('\n');
+
+      drawHistogram(recordedSpeeds, simMean);
+    }
+
+    function drawHistogram(sVals, simMean) {
+      const ctx = histCtx;
+      const W = histCanvas.width, H = histCanvas.height;
+      const padL = 60, padR = 24, padT = 44, padB = 48;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = INK;
+      ctx.font = 'bold 12px ' + MONO;
+      ctx.fillText('Empirical Distribution of Sensor-Logged Speeds', W / 2, 20);
+      ctx.fillStyle = MUTED;
+      ctx.font = '11px ' + MONO;
+      ctx.fillText(sVals.length.toLocaleString() + ' logged crossing events', W / 2, 36);
+
+      const numBins = 32;
+      const binMin = 0.0;
+      const binMax = 4.0;
+      const binWidth = (binMax - binMin) / numBins;
+
+      const counts = new Uint32Array(numBins);
+      for (let i = 0; i < sVals.length; i++) {
+        const val = sVals[i];
+        if (val < binMax) {
+          const idx = Math.min(numBins - 1, Math.max(0, Math.floor((val - binMin) / binWidth)));
+          counts[idx]++;
+        }
+      }
+
+      // Convert counts to density
+      const densities = new Float64Array(numBins);
+      let maxDensity = 0;
+      for (let b = 0; b < numBins; b++) {
+        densities[b] = sVals.length > 0 ? counts[b] / (sVals.length * binWidth) : 0;
+        if (densities[b] > maxDensity) maxDensity = densities[b];
+      }
+
+      const yMax = Math.max(maxDensity * 1.15, 0.8);
+
+      // Grid
+      ctx.font = '10px ' + MONO;
+      for (let s = 0; s <= 4; s++) {
+        const v = (s / 4) * yMax;
+        const y = padT + plotH - (v / yMax) * plotH;
+        ctx.strokeStyle = GRID;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+        ctx.fillStyle = MUTED;
+        ctx.textAlign = 'right';
+        ctx.fillText(v.toFixed(2), padL - 8, y + 3.5);
+      }
+
+      // Axis
+      ctx.strokeStyle = EDGE;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT + plotH);
+      ctx.lineTo(W - padR, padT + plotH);
+      ctx.stroke();
+
+      const slotW = plotW / numBins;
+
+      // Draw Histogram Bars
+      for (let b = 0; b < numBins; b++) {
+        const h = (densities[b] / yMax) * plotH;
+        const x = padL + b * slotW;
+        const y = padT + plotH - h;
+        ctx.fillStyle = TINT;
+        ctx.fillRect(x + 1, y, slotW - 2, h);
+        ctx.strokeStyle = ACCENT;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x + 1, y, slotW - 2, h);
+
+        if (b % 4 === 0 || b === numBins - 1) {
+          const val = binMin + b * binWidth;
+          ctx.fillStyle = MUTED;
+          ctx.textAlign = 'center';
+          ctx.fillText(val.toFixed(1), x + slotW / 2, padT + plotH + 16);
+        }
+      }
+
+      // Overlay theoretical Rayleigh PDF: f(s) = s * exp(-s^2 / 2)
+      ctx.strokeStyle = RED;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let px = 0; px <= plotW; px += 2) {
+        const s = binMin + (px / plotW) * (binMax - binMin);
+        const pdf = s * Math.exp(-s * s / 2);
+        const y = padT + plotH - (pdf / yMax) * plotH;
+        const cx = padL + px;
+        if (px === 0) ctx.moveTo(cx, y);
+        else ctx.lineTo(cx, y);
+      }
+      ctx.stroke();
+
+      // Theoretical Mean Line
+      const theoryMean = Math.sqrt(Math.PI / 2);
+      const meanX = padL + ((theoryMean - binMin) / (binMax - binMin)) * plotW;
+      ctx.strokeStyle = RED;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 3]);
+      ctx.beginPath();
+      ctx.moveTo(meanX, padT);
+      ctx.lineTo(meanX, padT + plotH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = RED;
+      ctx.font = '10px ' + MONO;
+      ctx.textAlign = 'right';
+      ctx.fillText('mean \u221a(\u03c0/2) \u2248 ' + theoryMean.toFixed(4), meanX - 5, padT + 12);
+
+      // Legend
+      ctx.font = '10px ' + MONO;
+      ctx.textAlign = 'left';
+      const legX = W - padR - 260, legY = padT + 12;
+
+      ctx.fillStyle = TINT;
+      ctx.fillRect(legX, legY - 7, 10, 8);
+      ctx.strokeStyle = ACCENT;
+      ctx.strokeRect(legX, legY - 7, 10, 8);
+      ctx.fillStyle = MUTED;
+      ctx.fillText('Empirical Density', legX + 16, legY);
+
+      ctx.strokeStyle = RED;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(legX, legY + 14); ctx.lineTo(legX + 12, legY + 14); ctx.stroke();
+      ctx.fillText('Exact Rayleigh  s e^{-s²/2}', legX + 16, legY + 17);
+
+      ctx.fillStyle = MUTED;
+      ctx.font = '11px ' + MONO;
+      ctx.textAlign = 'center';
+      ctx.fillText('Speed s (mph)', W / 2, H - 10);
+    }
+
+    simBtn.addEventListener('click', function () {
+      simBtn.disabled = true;
+      simBtn.textContent = 'Running...';
+      setTimeout(function () {
+        try {
+          runExtraCreditSimulation();
+        } finally {
+          simBtn.disabled = false;
+          simBtn.textContent = 'Run Simulation';
+        }
+      }, 20);
+    });
+
+    // Initialize all components
+    resetPond();
+    pondLoop(performance.now());
+    drawDistributionCurves();
+    runExtraCreditSimulation();
+  })();
+</script>
+</body>
+</html>
