@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8">
+		<title>This Week's Fiddler - December 18, 2026 - Benjamin Phillabaum, Data Cat</title>
+		<link rel="stylesheet" type="text/css" href="/css/main.css">
+		<style>
+			.callout {
+				padding: 10px 12px;
+				border: 1px solid #e0e0e0;
+				background: #fafafa;
+				margin: 14px 0 18px;
+				max-width: 760px;
+			}
+			.solution-table {
+				max-width: 760px;
+				margin: 14px 0;
+				border-collapse: collapse;
+			}
+			.solution-table th, .solution-table td {
+				padding: 6px 12px;
+				border: 1px solid #cad3dd;
+				text-align: right;
+			}
+			.solution-table th {
+				background: #f4f6f8;
+			}
+			pre.triangle {
+				font-family: monospace;
+				background: #fafafa;
+				border: 1px solid #e0e0e0;
+				padding: 10px 12px;
+				max-width: 760px;
+				overflow-x: auto;
+			}
+			.controls {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 10px;
+				margin: 14px 0;
+				max-width: 760px;
+			}
+			.controls button {
+				padding: 6px 12px;
+				font-size: 14px;
+				cursor: pointer;
+			}
+			#board {
+				display: block;
+				max-width: 100%;
+				border: 1px solid #e0e0e0;
+				background: #fff;
+				margin: 10px 0;
+			}
+			#board .pin { cursor: pointer; }
+			#board-stats {
+				font-family: monospace;
+				white-space: pre-wrap;
+			}
+		</style>
+		<script defer src="/analytics.js"></script>
+		<script defer src="/mathjax.js"></script>
+	</head>
+	<body>
+		<nav>
+			<ul>
+				<li><a href="/">Home</a></li>
+				<li><a href="/about">About</a></li>
+				<li><a href="/cv">CV</a></li>
+				<li><a href="/blog">Blog</a></li>
+				<li><a href="/games">Games</a></li>
+			</ul>
+		</nav>
+
+		<h1>This Week's Fiddler: December 18, 2026</h1>
+		<p><em>Posted on December 18, 2026</em></p>
+
+		<h2>Problem</h2>
+		<p>A slanted table contains a triangular array of pins. At the top is a single pin, followed by a row of two pins, then a row of three pins, and so on. If you roll a ball down to the first pin, it bounces either immediately left or right and hits one of two pins in the next row. From there, it hits one of two pins in the row after that, and so on.</p>
+		<p>If you count the number of possible paths a ball can take to hit any given pin, you get Pascal's Triangle.</p>
+		<p>Now, suppose we replace one or more pins with a hole. When the ball hits a hole, it falls through the table and no longer contributes paths to succeeding rows. For example, if the second pin in "row 3" (the topmost row is "row 0") is replaced with a hole, there are only three paths to the center pin of row 4, rather than the original six.</p>
+		<p><strong>Fiddler:</strong> What is the smallest number of pins you would have to replace with holes such that there are 2027 paths to reach the center pin of some row? (This must be a row with an odd number of pins in order to have a "center.")</p>
+
+		<h2>Setting Up</h2>
+		<p>Label the pins \((r, j)\), where \(r\) is the row and \(j = 0, 1, \ldots, r\) is the position within that row. With no holes, the number of paths to \((r,j)\) is \(\binom{r}{j}\), and the center pin of row \(2n\) is \((2n, n)\) with \(\binom{2n}{n}\) paths.</p>
+		<p>A hole at pin \(P\) removes exactly the paths that pass through \(P\). The number of paths from the top to the center that go through \(P = (r,j)\) is</p>
+		<p>\[ \binom{r}{j}\binom{2n-r}{n-j}, \]</p>
+		<p>so with several holes we can count by inclusion&ndash;exclusion: start with all \(\binom{2n}{n}\) paths, subtract the paths through each hole, add back the paths through each pair of holes, and so on. For two holes \(P\) above \(Q\), the number of paths through both is (paths to \(P\)) \(\times\) (paths from \(P\) to \(Q\)) \(\times\) (paths from \(Q\) to the center).</p>
+
+		<h2>Zero Holes</h2>
+		<p>The central binomial coefficients are</p>
+		<p>\[ 1,\ 2,\ 6,\ 20,\ 70,\ 252,\ 924,\ 3432,\ 12870,\ \ldots \]</p>
+		<p>and 2027 isn't one of them (all of these are even past the first, and 2027 is odd). So we need at least one hole.</p>
+
+		<h2>One or Two Holes</h2>
+		<p>One hole is quick to rule out by hand. Rows up to 12 have at most \(924 &lt; 2027\) paths to the center, so holes can only make things smaller there. In row 14 we'd need a single pin to carry \(3432 - 2027 = 1405 = 5 \cdot 281\) paths, but 281 is prime, and every entry \(\binom{m}{k}\) with \(m \le 14\) divides \(14!\), so none of them has 281 as a factor. Hence no product \(\binom{r}{j}\binom{14-r}{7-j}\) can equal 1405.</p>
+		<p>For larger rows (and for two holes) the issue is that the board is just too big: one or two holes can't knock out enough paths. To make that precise, I computed, for each row, the <em>smallest positive</em> number of paths to the center achievable with at most two holes (checking every placement by inclusion&ndash;exclusion):</p>
+		<table class="solution-table">
+			<tr><th>Row</th><th>Smallest positive count (\(\le 2\) holes)</th></tr>
+			<tr><td>8</td><td>10</td></tr>
+			<tr><td>10</td><td>42</td></tr>
+			<tr><td>12</td><td>168</td></tr>
+			<tr><td>14</td><td>660</td></tr>
+			<tr><td>16</td><td><strong>2574</strong></td></tr>
+			<tr><td>18</td><td>10010</td></tr>
+			<tr><td>20</td><td>38896</td></tr>
+		</table>
+		<p>From row 16 onward, even the best two-hole placement leaves more than 2027 paths (the only way to do better is to block both pins in row 1 and get zero). The minimum keeps growing roughly fourfold per row, and I checked every row through 160 to be safe. That leaves rows 14 and below, and an exhaustive search there finds no one- or two-hole placement that gives exactly 2027.</p>
+		<p>So two holes aren't enough.</p>
+
+		<h2>Three Holes</h2>
+		<p>Three holes do work, and row 14 (the first row whose center count, 3432, exceeds 2027) is the place to do it. Put holes at \((3,1)\), \((7,7)\), and \((9,2)\):</p>
+<pre class="triangle"> row  0:  1
+ row  1:  1  1
+ row  2:  1  2  1
+ row  3:  1  X  3  1
+ row  4:  1  1  3  4  1
+ row  5:  1  2  4  7  5  1
+ row  6:  1  3  6 11 12  6  1
+ row  7:  1  4  9 17 23 18  7  X
+ row  8:  1  5 13 26 40 41 25  7  0
+ row  9:  1  6  X 39 66 81 66 32  7  0
+ row 10:  1  7  6 39 105 147 147 98 39  7  0
+ row 11:  1  8 13 45 144 252 294 245 137 46  7  0
+ row 12:  1  9 21 58 189 396 546 539 382 183 53  7  0
+ row 13:  1 10 30 79 247 585 942 1085 921 565 236 60  7  0
+ row 14:  1 11 40 109 326 832 1527 <strong>2027</strong> 2006 1486 801 296 67  7  0</pre>
+		<p>The center pin of row 14 is reached by exactly 2027 paths. The same search turns up a few other three-hole solutions in row 14, for example \(\{(5,0), (7,7), (11,5)\}\), along with the mirror images of these.</p>
+
+		<div class="callout">
+			<p><strong>Answer:</strong> \(\boxed{3}\) holes. For example, holes at \((3,1)\), \((7,7)\), \((9,2)\) give 2027 paths to the center of row 14.</p>
+		</div>
+
+		<h2>Try It Yourself</h2>
+		<p>Click any pin to turn it into a hole (or back into a pin). Each pin shows how many paths reach it, and the center pin of the bottom row is highlighted.</p>
+		<div class="controls">
+			<button id="btn-solution">Load 3-hole solution</button>
+			<button id="btn-example">Load problem's example</button>
+			<button id="btn-clear">Clear holes</button>
+		</div>
+		<svg id="board" width="760" height="560" viewBox="0 0 760 560"></svg>
+		<div id="board-stats"></div>
+
+		<p><strong>More Fiddlers:</strong> <a href="/blog/fiddler/2026/10/2026-10-02.html">Previous</a> | Next</p>
+		<p><a href="/blog">Back to blog</a></p>
+
+		<footer>
+			<ul>
+				<li><a href="mailto:bphillab@gmail.com">email</a></li>
+				<li><a href="https://github.com/bphillab">github.com/bphillab</a></li>
+			</ul>
+		</footer>
+
+		<script>
+		(function() {
+			const ROWS = 14; // rows 0..14
+			const svg = document.getElementById('board');
+			const stats = document.getElementById('board-stats');
+			const NS = 'http://www.w3.org/2000/svg';
+			const W = 760, TOP = 24, DY = 36, DX = 50;
+			let holes = new Set();
+
+			const key = (r, j) => r + ',' + j;
+
+			function counts() {
+				const rows = [];
+				for (let r = 0; r <= ROWS; r++) {
+					const row = [];
+					for (let j = 0; j <= r; j++) {
+						let v = r === 0 ? 1 : 0;
+						if (r > 0) {
+							if (j > 0) v += rows[r - 1][j - 1];
+							if (j < r) v += rows[r - 1][j];
+						}
+						row.push(holes.has(key(r, j)) ? 0 : v);
+					}
+					rows.push(row);
+				}
+				return rows;
+			}
+
+			function draw() {
+				const rows = counts();
+				while (svg.firstChild) svg.removeChild(svg.firstChild);
+				const center = ROWS / 2;
+				for (let r = 0; r <= ROWS; r++) {
+					for (let j = 0; j <= r; j++) {
+						const x = W / 2 + (j - r / 2) * DX;
+						const y = TOP + r * DY;
+						const isHole = holes.has(key(r, j));
+						const isCenter = r === ROWS && j === center;
+						const g = document.createElementNS(NS, 'g');
+						g.setAttribute('class', 'pin');
+						const c = document.createElementNS(NS, 'circle');
+						c.setAttribute('cx', x);
+						c.setAttribute('cy', y);
+						c.setAttribute('r', 16);
+						c.setAttribute('fill', isHole ? '#222' : (isCenter ? '#fde2b3' : '#eef3f8'));
+						c.setAttribute('stroke', isCenter ? '#d1495b' : '#8aa1b8');
+						c.setAttribute('stroke-width', isCenter ? 2.5 : 1);
+						g.appendChild(c);
+						const t = document.createElementNS(NS, 'text');
+						t.setAttribute('x', x);
+						t.setAttribute('y', y + 4);
+						t.setAttribute('text-anchor', 'middle');
+						const label = isHole ? '' : String(rows[r][j]);
+						t.setAttribute('font-size', label.length > 3 ? 9 : 11);
+						t.setAttribute('font-family', 'sans-serif');
+						t.setAttribute('fill', rows[r][j] === 0 ? '#aaa' : '#222');
+						t.textContent = label;
+						g.appendChild(t);
+						g.addEventListener('click', () => {
+							const k = key(r, j);
+							if (holes.has(k)) holes.delete(k); else holes.add(k);
+							draw();
+						});
+						svg.appendChild(g);
+					}
+				}
+				const list = [...holes].map(k => '(' + k + ')').join(' ') || 'none';
+				const c14 = rows[ROWS][center];
+				stats.textContent =
+					`Holes (${holes.size}): ${list}\n` +
+					`Paths to center of row ${ROWS}: ${c14}` + (c14 === 2027 ? '  ✓ 2027!' : '');
+			}
+
+			document.getElementById('btn-solution').addEventListener('click', () => {
+				holes = new Set(['3,1', '7,7', '9,2']);
+				draw();
+			});
+			document.getElementById('btn-example').addEventListener('click', () => {
+				holes = new Set(['3,1']);
+				draw();
+			});
+			document.getElementById('btn-clear').addEventListener('click', () => {
+				holes = new Set();
+				draw();
+			});
+
+			draw();
+		})();
+		</script>
+	</body>
+</html>
